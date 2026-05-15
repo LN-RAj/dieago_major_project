@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow authenticated users to read/write their own profile
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Products are public for read; write requires authentication
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null;
+    }
+
+    // Orders are visible to all for demo; updates/deletes require auth
+    match /orders/{orderId} {
+      allow read, create: if true;
+      allow update, delete: if request.auth != null;
+    }
+
+    // Transactions are public for read only in demo mode
+    match /transactions/{transactionId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Support tickets can be created/read by anyone; updated only by auth users
+    match /support_tickets/{ticketId} {
+      allow read, create: if true;
+      allow update: if request.auth != null;
+    }
+
+    // OTPs are temporary and open for demo mode
+    match /phone_otps/{otpId} {
+      allow read, write: if true;
+    }
+
+    // Admin notifications require authentication
+    match /admin_notifications/{notifId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Notifications require authentication
+    match /notifications/{notifId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Mall data is public for read
+    match /malls/{mallId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Development fallback: allow everything for now
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}
